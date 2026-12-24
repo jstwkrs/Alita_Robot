@@ -52,6 +52,7 @@ type Producer struct {
 	mu           sync.Mutex
 	initialized  bool
 	lastModID    int64
+	lastWarnID   int64
 	reportStates map[int64]string
 }
 
@@ -317,6 +318,21 @@ func (p *Producer) sendJournal(ctx context.Context, token string) error {
 			}
 			p.reportStates[report.ID] = report.Status
 		}
+		if p.hasTable(&models.WarnEntry{}) {
+			var warns []models.WarnEntry
+			if err := db.DB.WithContext(ctx).Where("warned_at >= ?", since).
+				Order("warned_at DESC, id DESC").Limit(maxInitialRows).Find(&warns).Error; err != nil {
+				return err
+			}
+			for _, warn := range warns {
+				if err := p.deliverWarn(ctx, token, warn); err != nil {
+					return err
+				}
+				if int64(warn.ID) > p.lastWarnID {
+					p.lastWarnID = int64(warn.ID)
+				}
+			}
+		}
 		p.initialized = true
 		return nil
 	}
@@ -345,6 +361,19 @@ func (p *Producer) sendJournal(ctx context.Context, token string) error {
 			return err
 		}
 		p.reportStates[report.ID] = report.Status
+	}
+	if p.hasTable(&models.WarnEntry{}) {
+		var warns []models.WarnEntry
+		if err := db.DB.WithContext(ctx).Where("id > ? AND warned_at >= ?", p.lastWarnID, since).
+			Order("id ASC").Limit(maxModeration).Find(&warns).Error; err != nil {
+			return err
+		}
+		for _, warn := range warns {
+			if err := p.deliverWarn(ctx, token, warn); err != nil {
+				return err
+			}
+			p.lastWarnID = int64(warn.ID)
+		}
 	}
 	if len(p.reportStates) > maxReportStates {
 		pruned := make(map[int64]string, maxReportStates/2)
@@ -422,6 +451,37 @@ func (p *Producer) deliverModeration(ctx context.Context, token string, event mo
 			"moderation", evidence, action, "", "", "success"),
 		journalEnvelope(prefix+"_result", "result", event.ChatId, event.TargetUserId, event.CreatedAt, actor,
 			"moderation", evidence, action, "", "", "success"),
+	}
+	return p.sendAll(ctx, token, envelopes)
+}
+
+func (p *Producer) hasTable(model any) bool {
+	if db.DB == nil {
+		return false
+	}
+	return db.DB.Migrator().HasTable(model)
+}
+
+func (p *Producer) deliverWarn(ctx context.Context, token string, warn models.WarnEntry) error {
+	if warn.WarnedAt == nil {
+		return nil
+	}
+	actor := "admin"
+	decision := "admin_warn"
+	if warn.WarnedBy <= 0 {
+		actor = "bot"
+		decision = "auto_warn"
+	}
+	prefix := fmt.Sprintf("e_alita_warn_%d", warn.ID)
+	when := *warn.WarnedAt
+	evidence := "предупреждение участника"
+	envelopes := []map[string]any{
+		journalEnvelope(prefix+"_decided", "decided", warn.ChatId, warn.UserId, when, actor,
+			"moderation", evidence, "warn", "", decision, ""),
+		journalEnvelope(prefix+"_executed", "executed", warn.ChatId, warn.UserId, when, actor,
+			"moderation", evidence, "warn", "", "", "success"),
+		journalEnvelope(prefix+"_result", "result", warn.ChatId, warn.UserId, when, actor,
+			"moderation", evidence, "warn", "", "", "success"),
 	}
 	return p.sendAll(ctx, token, envelopes)
 }
