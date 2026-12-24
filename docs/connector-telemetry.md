@@ -1,0 +1,39 @@
+# Optional Synapse Connector telemetry and moderation journal
+
+Alita includes an opt-in in-process producer that reports its own health,
+metrics, capabilities and structured moderation lifecycle to the existing
+Synapse Connector v1 receiver. It does not add a service, queue, database or
+credential file and never performs moderation actions.
+
+## Configuration (all disabled by default)
+
+| Environment | Meaning |
+|---|---|
+| `ALITA_CONNECTOR_ENABLE=1` | Enables the periodic producer job |
+| `ALITA_CONNECTOR_URL` | HTTPS Connector base URL (loopback plain HTTP allowed for local tests) |
+| `ALITA_CONNECTOR_TOKEN_ENV` | Optional env variable name holding the bearer token (default `ALITA_CONNECTOR_TOKEN`) |
+| `ALITA_CONNECTOR_TOKEN` | Protected source credential; never logged or sent in payloads |
+
+## Emitted contract
+
+- Source `alita.outpost` (`project_id=alita`, `service_id=moderation`,
+  `component_id=bot`, `instance_id=outpost`) with `audiences: ["owner","team"]`
+  and `bot` metadata in the Synapse registry manifest.
+- `heartbeat` + `capabilities` envelopes with `mode` (`polling`/`webhook`) and
+  loaded module tokens from `modules.EnabledModules()`; the job runs inside
+  the existing periodic job scheduler (`connectorTelemetry`, 30 s).
+- Metric-profile observations: `updates.processed`, `errors.total`,
+  `moderation.total`, `moderation.auto`, `moderation.admin`, `reports.total`,
+  `reports.open` (from existing Prometheus counters and PostgreSQL models).
+- Projection-only `alita.moderation.journal` events (`delivery: none`):
+  moderation events (auto/admin ban/kick/mute/unban), report discoveries and
+  dismissed/deleted report decisions, and warn entries. Event IDs are
+  deterministic and idempotent; evidence is a fixed safe summary only (never
+  reports' snippets/reasons, usernames or message content).
+
+## Verification
+
+`go test -tags testtools ./alita/utils/connector ./alita/config` covers endpoint
+validation, case identity and envelope shape; production rollout verified the
+container health, real Prometheus/DB metric values in the Synapse Read API and
+moderation journal availability.
