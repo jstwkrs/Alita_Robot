@@ -40,6 +40,7 @@ import (
 	"github.com/divkix/Alita_Robot/alita/panel"
 	"github.com/divkix/Alita_Robot/alita/recurring"
 	"github.com/divkix/Alita_Robot/alita/utils/cache"
+	"github.com/divkix/Alita_Robot/alita/utils/connector"
 	"github.com/divkix/Alita_Robot/alita/utils/constants"
 	"github.com/divkix/Alita_Robot/alita/utils/error_handling"
 	"github.com/divkix/Alita_Robot/alita/utils/formatting"
@@ -276,6 +277,10 @@ func Run(mode string, cfg *config.Config, deps Deps) {
 	deps.RegisterFlusher()
 
 	deps.RegisterBotSchedulers(b)
+
+	if cfg.ConnectorEnable {
+		connector.Register(cfg)
+	}
 
 	httpServer := deps.NewHTTPServer(cfg.HTTPPort, time.Now())
 	httpServer.RegisterHealth()

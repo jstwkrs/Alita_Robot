@@ -167,6 +167,16 @@ func getHTTPPort() int {
 
 // HTTPPortFromEnv resolves HTTP_PORT, then PORT if HTTP_PORT is empty.
 // It returns the default port when the selected value is unset or invalid.
+// ConnectorTokenEnv returns the environment variable holding the optional
+// Synapse Connector source credential. The credential value itself is read
+// only by the producer at send time.
+func getConnectorTokenEnv() string {
+	if value := strings.TrimSpace(os.Getenv("ALITA_CONNECTOR_TOKEN_ENV")); value != "" {
+		return value
+	}
+	return "ALITA_CONNECTOR_TOKEN"
+}
+
 func HTTPPortFromEnv() int {
 	port := getHTTPPort()
 	if port <= 0 || port > 65535 {
@@ -305,6 +315,11 @@ type Config struct {
 	EnablePPROF bool
 
 	MetricsAuthToken string
+
+	// Optional Synapse Connector v1 producer (health, metrics, moderation journal).
+	ConnectorEnable   bool
+	ConnectorEndpoint string
+	ConnectorTokenEnv string
 
 	// AI spam filter (TypeSafe Jev). EnableAISpam is a global kill switch; the
 	// feature is inert without TypeSafeAPIKey.
@@ -534,6 +549,10 @@ func LoadConfig() (*Config, error) {
 		EnablePPROF: typeConvertor{str: os.Getenv("ENABLE_PPROF")}.Bool(),
 
 		MetricsAuthToken: os.Getenv("METRICS_AUTH_TOKEN"),
+
+		ConnectorEnable:   typeConvertor{str: os.Getenv("ALITA_CONNECTOR_ENABLE")}.Bool(),
+		ConnectorEndpoint: os.Getenv("ALITA_CONNECTOR_URL"),
+		ConnectorTokenEnv: getConnectorTokenEnv(),
 
 		EnableAISpam:     typeConvertor{str: os.Getenv("ENABLE_AISPAM")}.Bool(),
 		TypeSafeAPIKey:   os.Getenv("TYPESAFE_API_KEY"),
