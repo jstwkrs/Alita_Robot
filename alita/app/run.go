@@ -525,7 +525,7 @@ func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, c
 
 	cfg.WorkingMode = mode
 
-	tr := i18n.MustNewTranslator("en")
+	tr := i18n.MustNewTranslator("ru")
 	startDesc := tr.String("main_bot_command_start")
 	helpDesc := tr.String("main_bot_command_help")
 	extendDesc := tr.String("main_bot_command_extend")
@@ -538,8 +538,7 @@ func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, c
 			{Command: "commands", Description: commandsDesc},
 		},
 		&gotgbot.SetMyCommandsOpts{
-			Scope:        gotgbot.BotCommandScopeAllPrivateChats{},
-			LanguageCode: "en",
+			Scope: gotgbot.BotCommandScopeAllPrivateChats{},
 		},
 	)
 	if err != nil {
@@ -550,9 +549,10 @@ func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, c
 	setPanelMenuButton(b, cfg)
 
 	_, err = b.SendMessage(cfg.MessageDump,
-		fmt.Sprintf("<b>Started Bot!</b>\n<b>Mode:</b> %s\n<b>Loaded Modules:</b>\n%s", mode, deps.ListModules()),
+		fmt.Sprintf("<b>Бот запущен!</b>\n<b>Режим:</b> %s\n<b>Загруженные модули:</b>\n%s", mode, deps.ListModules()),
 		&gotgbot.SendMessageOpts{
-			ParseMode: formatting.HTML,
+			ParseMode:       formatting.HTML,
+			MessageThreadId: cfg.MessageDumpThreadId,
 		},
 	)
 	if err != nil {
@@ -576,7 +576,7 @@ func setPanelMenuButton(b *gotgbot.Bot, cfg *config.Config) {
 	if !cfg.PanelEnabled {
 		return
 	}
-	tr := i18n.MustNewTranslator("en")
+	tr := i18n.MustNewTranslator("ru")
 	text := tr.String("panel_open_button")
 	_, err := b.SetChatMenuButton(&gotgbot.SetChatMenuButtonOpts{
 		MenuButton: gotgbot.MenuButtonWebApp{

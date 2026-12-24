@@ -377,7 +377,8 @@ func aispamMirrorDeletion(task aispamTask, verdict *aispamVerdict) {
 	)
 
 	if _, err := helpers.SendMessageWithErrorHandling(task.bot, dump, text, &gotgbot.SendMessageOpts{
-		ParseMode: formatting.HTML,
+		ParseMode:       formatting.HTML,
+		MessageThreadId: config.AppConfig.MessageDumpThreadId,
 	}); err != nil {
 		log.WithFields(log.Fields{"chat_id": task.chatID, "error": err}).Debug("[AISpam] audit mirror failed")
 	}

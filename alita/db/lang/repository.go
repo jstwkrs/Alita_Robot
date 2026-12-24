@@ -18,13 +18,13 @@ import (
 
 func GetLanguage(ctx *ext.Context) string {
 	if ctx == nil {
-		return "en"
+		return "ru"
 	}
 
 	chat := ctx.EffectiveChat
 	if chat == nil {
 		log.Warn("[GetLanguage] Unable to determine chat context, using default language")
-		return "en"
+		return "ru"
 	}
 	// A PM command acting on a connected group points EffectiveChat at that
 	// group but still replies to the message in PM, so answer in the language
@@ -37,11 +37,11 @@ func GetLanguage(ctx *ext.Context) string {
 	if chat.Type == "private" {
 		if ctx.EffectiveSender == nil {
 			log.Debug("[GetLanguage] No sender in private chat context, using default language")
-			return "en"
+			return "ru"
 		}
 		user := ctx.EffectiveSender.User
 		if user == nil {
-			return "en"
+			return "ru"
 		}
 		return getUserLanguageContext(tracing.UpdateContext(ctx), user.Id)
 	}
@@ -76,18 +76,18 @@ func getCachedLanguage(ctx context.Context, key string, model any, idColumn stri
 		var result struct{ Language string }
 		err := db.DB.WithContext(ctx).Model(model).Select("language").Where(map[string]any{idColumn: id}).Take(&result).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return "en", nil
+			return "ru", nil
 		}
 		if err != nil {
 			return "", err
 		}
 		if result.Language == "" {
-			return "en", nil
+			return "ru", nil
 		}
 		return result.Language, nil
 	})
 	if err != nil {
-		return "en"
+		return "ru"
 	}
 	return language
 }

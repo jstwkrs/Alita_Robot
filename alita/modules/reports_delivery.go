@@ -52,9 +52,10 @@ func deliverReport(
 		return false
 	}
 	channelID := settings.LogChannelID
+	threadID := settings.ReportThreadID
 
 	if !stored {
-		sendReportCard(b, channelID, chat, reported,
+		sendReportCard(b, channelID, threadID, chat, reported,
 			reportCardText(chat, reporter, reported.From, 1, reason), reportCardMarkup(tr, chat, reported.MessageId, 0))
 		return false
 	}
@@ -107,7 +108,7 @@ func deliverReport(
 		return true
 	}
 
-	cardID := sendReportCard(b, channelID, chat, reported, text, markup)
+	cardID := sendReportCard(b, channelID, threadID, chat, reported, text, markup)
 	if cardID == 0 {
 		return false
 	}
@@ -138,13 +139,14 @@ func isReportCardKept(err error) bool {
 func sendReportCard(
 	b *gotgbot.Bot,
 	channelID int64,
+	threadID int64,
 	chat *gotgbot.Chat,
 	reported *gotgbot.Message,
 	text string,
 	markup gotgbot.InlineKeyboardMarkup,
 ) int64 {
-	opts := &gotgbot.SendMessageOpts{ParseMode: formatting.HTML, ReplyMarkup: markup}
-	if evidenceID := sendReportEvidence(b, channelID, chat.Id, reported); evidenceID != 0 {
+	opts := &gotgbot.SendMessageOpts{ParseMode: formatting.HTML, ReplyMarkup: markup, MessageThreadId: threadID}
+	if evidenceID := sendReportEvidence(b, channelID, threadID, chat.Id, reported); evidenceID != 0 {
 		opts.ReplyParameters = &gotgbot.ReplyParameters{MessageId: evidenceID, AllowSendingWithoutReply: true}
 	}
 	card, err := helpers.SendMessageWithErrorHandling(b, channelID, text, opts)
@@ -199,8 +201,11 @@ func removeReportCardActions(b *gotgbot.Bot, tr *i18n.Translator, chat *gotgbot.
 // sendReportEvidence copies the reported message to the log channel. Messages
 // that cannot be copied (service messages, protected content) are quoted as
 // escaped text instead. It returns the id of the posted message, or 0.
-func sendReportEvidence(b *gotgbot.Bot, channelID, chatID int64, reported *gotgbot.Message) int64 {
-	copied, err := b.CopyMessage(channelID, chatID, reported.MessageId, &gotgbot.CopyMessageOpts{DisableNotification: true})
+func sendReportEvidence(b *gotgbot.Bot, channelID, threadID, chatID int64, reported *gotgbot.Message) int64 {
+	copied, err := b.CopyMessage(channelID, chatID, reported.MessageId, &gotgbot.CopyMessageOpts{
+		DisableNotification: true,
+		MessageThreadId:     threadID,
+	})
 	if err == nil && copied != nil {
 		return copied.MessageId
 	}
@@ -213,13 +218,14 @@ func sendReportEvidence(b *gotgbot.Bot, channelID, chatID int64, reported *gotgb
 	if r := []rune(quoted); len(r) > reportExcerptRunes {
 		quoted = string(r[:reportExcerptRunes]) + "…"
 	}
-	text := "<i>The reported message could not be copied.</i>"
+	text := "<i>Не удалось скопировать сообщение, на которое пожаловались.</i>"
 	if quoted != "" {
 		text += "\n" + html.EscapeString(quoted)
 	}
 	excerpt, err := helpers.SendMessageWithErrorHandling(b, channelID, text, &gotgbot.SendMessageOpts{
 		ParseMode:           formatting.HTML,
 		DisableNotification: true,
+		MessageThreadId:     threadID,
 	})
 	if err != nil || excerpt == nil {
 		log.Debugf("[Reports] failed to send report excerpt to %d: %v", channelID, err)
@@ -232,7 +238,7 @@ func sendReportEvidence(b *gotgbot.Bot, channelID, chatID int64, reported *gotgb
 // entries, which are English-only.
 func reportCardText(chat *gotgbot.Chat, reporter, target *gotgbot.User, reportCount int, reason string) string {
 	text := fmt.Sprintf(
-		"<b>%s</b> (<code>%d</code>)\n#REPORT\nTarget: %s (<code>%d</code>)\nReports: %d\nLast reporter: %s",
+		"<b>%s</b> (<code>%d</code>)\n#REPORT\nЦель: %s (<code>%d</code>)\nЖалоб: %d\nПоследняя жалоба от: %s",
 		html.EscapeString(chat.Title),
 		chat.Id,
 		formatting.MentionHtml(target.Id, target.FirstName),
@@ -241,7 +247,7 @@ func reportCardText(chat *gotgbot.Chat, reporter, target *gotgbot.User, reportCo
 		formatting.MentionHtml(reporter.Id, reporter.FirstName),
 	)
 	if reason != "" {
-		text += "\nReason: " + html.EscapeString(reason)
+		text += "\nПричина: " + html.EscapeString(reason)
 	}
 	return text
 }

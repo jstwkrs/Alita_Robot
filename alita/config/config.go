@@ -246,11 +246,12 @@ type Config struct {
 	WorkingMode string
 	Debug       bool
 
-	OwnerId            int64 `validate:"required,min=1"`
-	MessageDump        int64 `validate:"required"`
-	DropPendingUpdates bool
-	AllowedUpdates     []string
-	ValidLangCodes     []string
+	OwnerId             int64 `validate:"required,min=1"`
+	MessageDump         int64 `validate:"required"`
+	MessageDumpThreadId int64
+	DropPendingUpdates  bool
+	AllowedUpdates      []string
+	ValidLangCodes      []string
 
 	DatabaseURL string `validate:"required"`
 
@@ -478,9 +479,10 @@ func LoadConfig() (*Config, error) {
 		WorkingMode: "worker",
 		Debug:       typeConvertor{str: os.Getenv("DEBUG")}.Bool(),
 
-		OwnerId:            typeConvertor{str: os.Getenv("OWNER_ID")}.Int64(),
-		MessageDump:        typeConvertor{str: os.Getenv("MESSAGE_DUMP")}.Int64(),
-		DropPendingUpdates: typeConvertor{str: os.Getenv("DROP_PENDING_UPDATES")}.Bool(),
+		OwnerId:             typeConvertor{str: os.Getenv("OWNER_ID")}.Int64(),
+		MessageDump:         typeConvertor{str: os.Getenv("MESSAGE_DUMP")}.Int64(),
+		MessageDumpThreadId: typeConvertor{str: os.Getenv("MESSAGE_DUMP_THREAD_ID")}.Int64(),
+		DropPendingUpdates:  typeConvertor{str: os.Getenv("DROP_PENDING_UPDATES")}.Bool(),
 
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 

@@ -148,7 +148,7 @@ func ReadTimezoneContext(ctx context.Context, chatID int64) (string, error) {
 }
 
 var Language = &Declaration{
-	Key: "language.code", Type: Choice, Default: "en", Right: Admin,
+	Key: "language.code", Type: Choice, Default: "ru", Right: Admin,
 	Options: []string{"en", "es", "fr", "hi", "ru", "pt", "id"},
 	read:    func(ctx context.Context, chatID int64) any { return lang.GetGroupLanguage(ctx, chatID) },
 	write: func(input WriteContext, value any) error {

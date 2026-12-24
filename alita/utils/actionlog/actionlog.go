@@ -46,7 +46,7 @@ func logTo(b *gotgbot.Bot, chat *gotgbot.Chat, settings *models.LogChannel, cate
 		}
 	}
 	header := fmt.Sprintf("<b>%s</b> (<code>%d</code>)\n", html.EscapeString(title), chat.Id)
-	opts := &gotgbot.SendMessageOpts{ParseMode: formatting.HTML}
+	opts := &gotgbot.SendMessageOpts{ParseMode: formatting.HTML, MessageThreadId: settings.LogThreadID}
 	if markup != nil {
 		opts.ReplyMarkup = *markup
 	}
@@ -65,13 +65,13 @@ func AdminWithMarkup(b *gotgbot.Bot, chat *gotgbot.Chat, actor *gotgbot.User, ac
 		return
 	}
 	text := fmt.Sprintf(
-		"#%s\nAdmin: %s\nUser: <code>%d</code>",
+		"#%s\nАдминистратор: %s\nПользователь: <code>%d</code>",
 		html.EscapeString(action),
 		formatting.MentionHtml(actor.Id, actor.FirstName),
 		targetID,
 	)
 	if reason != "" {
-		text += "\nReason: " + html.EscapeString(reason)
+		text += "\nПричина: " + html.EscapeString(reason)
 	}
 	logWithMarkup(b, chat, logchannels.CategoryAdmin, text, markup)
 }
@@ -81,7 +81,7 @@ func User(b *gotgbot.Bot, chat *gotgbot.Chat, actor *gotgbot.User, action string
 		return
 	}
 	text := fmt.Sprintf(
-		"#%s\nUser: %s",
+		"#%s\nПользователь: %s",
 		html.EscapeString(action),
 		formatting.MentionHtml(actor.Id, actor.FirstName),
 	)
@@ -144,14 +144,14 @@ func entryText(tag string, actor *gotgbot.User, userID int64, userName string, f
 	var text strings.Builder
 	text.WriteString("#" + html.EscapeString(tag))
 	if actor != nil {
-		fmt.Fprintf(&text, "\nAdmin: %s", formatting.MentionHtml(actor.Id, actor.FirstName))
+		fmt.Fprintf(&text, "\nАдминистратор: %s", formatting.MentionHtml(actor.Id, actor.FirstName))
 	}
 	if userID != 0 {
 		who := html.EscapeString(userName)
 		if userID > 0 {
 			who = formatting.MentionHtml(userID, userName)
 		}
-		fmt.Fprintf(&text, "\nUser: %s (<code>%d</code>)", who, userID)
+		fmt.Fprintf(&text, "\nПользователь: %s (<code>%d</code>)", who, userID)
 	}
 	for _, f := range fields {
 		if f.Value != "" {
@@ -171,9 +171,9 @@ func SettingsTo(b *gotgbot.Bot, chat *gotgbot.Chat, settings *models.LogChannel,
 }
 
 func settingsText(actor *gotgbot.User, summary string) string {
-	actorBit := "unknown"
+	actorBit := "неизвестно"
 	if actor != nil {
 		actorBit = formatting.MentionHtml(actor.Id, actor.FirstName)
 	}
-	return fmt.Sprintf("#SETTINGS\nAdmin: %s\n%s", actorBit, html.EscapeString(summary))
+	return fmt.Sprintf("#SETTINGS\nАдминистратор: %s\n%s", actorBit, html.EscapeString(summary))
 }
