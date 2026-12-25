@@ -554,7 +554,7 @@ func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, c
 	setPanelMenuButton(b, cfg)
 
 	_, err = b.SendMessage(cfg.MessageDump,
-		fmt.Sprintf("<b>Бот запущен!</b>\n<b>Режим:</b> %s\n<b>Загруженные модули:</b>\n%s", mode, deps.ListModules()),
+		fmt.Sprintf("<b>Бот запущен!</b>\n<b>Режим:</b> %s\n<b>Загруженные модули:</b>\n%s", startupModeLabel(mode), deps.ListModules()),
 		&gotgbot.SendMessageOpts{
 			ParseMode:       formatting.HTML,
 			MessageThreadId: cfg.MessageDumpThreadId,
@@ -569,6 +569,18 @@ func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, c
 		log.Infof("[Bot] Bot has been started in %s mode...", mode)
 	} else {
 		log.Infof("[Bot] %s has been started in %s mode...", username, mode)
+	}
+}
+
+// startupModeLabel renders the update mode for the Russian startup notice.
+func startupModeLabel(mode string) string {
+	switch mode {
+	case "polling":
+		return "опрос Telegram"
+	case "webhook":
+		return "вебхук"
+	default:
+		return mode
 	}
 }
 

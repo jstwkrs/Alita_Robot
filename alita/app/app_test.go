@@ -192,6 +192,9 @@ func TestPostInitSetsCommandsAndStartupMessage(t *testing.T) {
 	if got := client.calls[1].params["chat_id"]; got != int64(-100123) {
 		t.Fatalf("startup message chat_id = %#v, want MessageDump", got)
 	}
+	if text, _ := client.calls[1].params["text"].(string); !strings.Contains(text, "<b>Режим:</b> опрос Telegram") {
+		t.Fatalf("startup message text = %q, want natural Russian polling label", text)
+	}
 	// The panel is disabled by default: postInit must leave the menu button as
 	// it was, so there is no third call at all.
 	if calls := client.callsFor("setChatMenuButton"); len(calls) != 0 {
