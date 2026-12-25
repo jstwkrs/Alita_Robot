@@ -55,7 +55,7 @@ antiflood_flood_deleter_disabled: "Отключено удаление сооб�
 antiflood_flood_deleter_enabled:
   "Включено удаление сообщений при флуде. Сообщения, вызывающие
   флуд, будут удалены!"
-antiflood_flood_deleter_invalid_option: "Я понимаю только вариант из: `yes`/`no`/`on`/`off`"
+antiflood_flood_deleter_invalid_option: "Используйте yes/no или on/off."
 antiflood_flood_disabled: В этом чате в данный момент не применяется контроль флуда.
 antiflood_flood_show_settings: |
   В этом чате в данный момент применяется контроль флуда после %d сообщений. Любой пользователь, отправивший больше этого количества сообщений, будет %s.
@@ -89,10 +89,10 @@ antiflood_mode_tmute: "Режим антифлуда установлен на t
 antiflood_setfloodmode_unknown_type: "Неизвестный тип '%s'. Используйте ban/kick/mute или tban/tmute со сроком (например, tban 1d или tmute 10m)."
 bans_ban_ban_reason: "<b>Причина:</b> %s"
 bans_ban_dban_no_reply: Вам нужно ответить на сообщение, чтобы удалить его и забанить пользователя!
-bans_ban_is_admin: Зачем мне банить администратора? Это звучит как довольно глупая идея.
-bans_ban_is_bot_itself: Вы правда думаете, что я забаню сам себя?
-bans_ban_normal_ban: "Ещё одним меньше...!\nЗабанен %s."
-bans_ban_tban: Забанен %s на %s
+bans_ban_is_admin: Нельзя забанить администратора.
+bans_ban_is_bot_itself: Нельзя забанить самого себя.
+bans_ban_normal_ban: "Пользователь %s забанен."
+bans_ban_tban: "Пользователь %s забанен на %s."
 bans_help_msg:
   "Иногда пользователи могут раздражать, и вы можете захотеть удалить их
     из чата, этот модуль как раз помогает вам справиться с этим!.
@@ -138,22 +138,20 @@ bans_help_msg:
     × /restrict: Показывает InlineKeyboard для выбора вариантов: kick, ban и mute
   
     × /unrestrict: Показывает InlineKeyboard для выбора вариантов: unmute и unban."
-bans_kick_cannot_kick_admin: |
-  Зачем мне выгонять администратора? Это звучит как довольно глупая идея.
-bans_kick_is_bot_itself: Зачем мне выгонять самого себя?
+bans_kick_cannot_kick_admin: Нельзя выгнать администратора.
+bans_kick_is_bot_itself: Нельзя выгнать самого себя.
 bans_kick_kicked_reason: "<b>Причина:</b> %s"
-bans_kick_kicked_user: Успешно выгнан %s.
-bans_kick_user_not_in_chat: |
-  Этот пользователь не в этом чате, и как я должен его ограничить?
-bans_kickme_is_admin: Вы администратор, и вы застряли здесь со всеми остальными!
-bans_kickme_ok_out: Как вы пожелали, уходите!
-bans_unban_is_bot_itself: Зачем мне снимать ограничения с самого себя, когда я уже здесь?
-bans_unban_unbanned_user: "Дадим ему ещё один шанс.\nРазбанен %s!"
-blacklists_bl_watcher_banned_user: Забанен %s из-за %s
-blacklists_bl_watcher_kicked_user: Выгнан %s из-за %s
-blacklists_bl_watcher_muted_user: Заглушен %s из-за %s
-blacklists_bl_watcher_tbanned_user: Забанен %s на %s из-за %s
-blacklists_bl_watcher_tmuted_user: Заглушен %s на %s из-за %s
+bans_kick_kicked_user: "Пользователь %s исключён из чата."
+bans_kick_user_not_in_chat: Пользователь не в этом чате — ограничить его нельзя.
+bans_kickme_is_admin: Вы администратор, поэтому остаётесь в чате.
+bans_kickme_ok_out: "Готово: вы исключены из чата."
+bans_unban_is_bot_itself: Нельзя снять ограничения с самого себя.
+bans_unban_unbanned_user: "Пользователь %s разбанен."
+blacklists_bl_watcher_banned_user: "Пользователь %s забанен. Причина: %s"
+blacklists_bl_watcher_kicked_user: "Пользователь %s исключён. Причина: %s"
+blacklists_bl_watcher_muted_user: "Пользователь %s получил мут. Причина: %s"
+blacklists_bl_watcher_tbanned_user: "Пользователь %s забанен на %s. Причина: %s"
+blacklists_bl_watcher_tmuted_user: "Пользователь %s получил мут на %s. Причина: %s"
 blacklists_blacklist_added_bl: "Добавлены следующие слова в чёрный список:"
 blacklists_blacklist_already_blacklisted: "Эти слова уже в чёрном списке:"
 blacklists_blacklist_give_bl_word: Пожалуйста, дайте мне слово для добавления в чёрный список!
@@ -285,7 +283,7 @@ connections_is_user_connected_need_group: |
   Эта команда предназначена для использования в группах, а не в ЛС!
 connections_is_user_connected_user_not_admin: Вам нужно быть администратором, чтобы сделать это.
 connections_not_connected: Вы не подключены ни к каким чатам.
-connections_pm_group_plain_text: "Не могу прочитать группу из форматированного сообщения. Отправьте <code>/%s</code> с группой обычным текстом."
+connections_pm_group_plain_text: "Не удалось прочитать группу из форматированного сообщения. Отправьте <code>/%s</code> с названием группы обычным текстом."
 connections_pm_group_duplicate: "Так называются несколько ваших групп: <code>%s</code>. Укажите нужную по @username или ID:"
 connections_pm_group_too_many: "Слишком много групп называются <code>%s</code>, чтобы проверить каждую. Укажите нужную по @username или ID (команда /id в группе)."
 connections_pm_group_not_found: "Не нашёл группу <code>%s</code>. Укажите название группы, где вы админ, её @username или ID (команда /id в группе)."
@@ -849,11 +847,11 @@ captcha_failed_verify: Не удалось подтвердить. Пожалу�
 captcha_wait_refresh: Пожалуйста, подождите несколько секунд перед запросом нового изображения.
 captcha_failed_generate: Не удалось сгенерировать новое изображение, попробуйте снова.
 captcha_failed_send: Не удалось отправить новое изображение капчи.
-captcha_invalid_data: Неверные данные капчи
-captcha_invalid_attempt: Неверный ID попытки
-captcha_invalid_user: Неверный ID пользователя
-captcha_error_processing: Ошибка обработки ответа
-captcha_invalid_refresh: Неверные данные обновления
+captcha_invalid_data: Проверка капчи устарела. Попробуйте ещё раз.
+captcha_invalid_attempt: Попытка капчи не найдена. Попробуйте ещё раз.
+captcha_invalid_user: Не удалось определить пользователя.
+captcha_error_processing: Не удалось обработать ответ. Попробуйте ещё раз.
+captcha_invalid_refresh: Не удалось обновить капчу. Попробуйте ещё раз.
 
 # Captcha max attempts
 captcha_max_attempts_current: "Текущее максимальное количество попыток: <b>%d</b>"
@@ -937,28 +935,28 @@ bans_anonymous_unban_user: "Разбанен пользователь: %s"
 bans_anonymous_unban_reply_only: Вы можете разбанить анонимного пользователя только ответив на его сообщение.
 bans_unban_button: Разбанить (только для администраторов)
 bans_restrict_question: Как я могу ограничить этого пользователя?
-bans_restrict_admin_error: Зачем мне ограничивать администратора? Это звучит как довольно глупая идея.
-bans_restrict_self_error: Зачем мне ограничивать самого себя?
+bans_restrict_admin_error: Нельзя ограничивать администратора.
+bans_restrict_self_error: Нельзя ограничивать самого себя.
 bans_restrict_kicked: "Администратор %s выгнал %s из этого чата!"
 bans_restrict_muted: "Администратор %s заглушил %s в чате!"
 bans_restrict_banned: "Администратор %s забанил %s из этого чата!"
 bans_unrestrict_question: Как я могу снять ограничения с этого пользователя?
-bans_unrestrict_admin_error: Зачем мне выгонять администратора? Это звучит как довольно глупая идея.
-bans_unrestrict_self_error: Нет, ты
+bans_unrestrict_admin_error: Нельзя снимать ограничения с администратора.
+bans_unrestrict_self_error: Нельзя снимать ограничения с самого себя.
 bans_unrestrict_unmuted: "Разглушён администратором %s!"
 bans_unrestrict_unbanned: "Разбанен администратором %s!"
-bans_invalid_callback_data: "Неверные данные обратного вызова."
-bans_invalid_user_id: "Неверный ID пользователя."
-bans_cannot_identify_user: "Невозможно идентифицировать пользователя из ответного сообщения."
+bans_invalid_callback_data: "Кнопка устарела. Выполните команду ещё раз."
+bans_invalid_user_id: "Не удалось определить пользователя."
+bans_cannot_identify_user: "Не удалось определить пользователя из ответа на сообщение."
 
 # Mute module missing strings
-mutes_tmute_message: "Тсс...\nЗаглушен %s на %s"
-mutes_mute_message: "Тсс...\nЗаглушен %s."
+mutes_tmute_message: "Пользователь %s получил мут на %s."
+mutes_mute_message: "Пользователь %s получил мут."
 mutes_reason_suffix: "\n<b>Причина: </b>%s"
 mutes_unmute_button: Размутить (только для администраторов)
-mutes_mute_admin_error: Зачем мне заглушать администратора? Это звучит как довольно глупая идея.
-mutes_restrict_self_error: Зачем мне ограничивать самого себя?
-mutes_unmute_message: "Ладно!\nЯ позволю %s снова говорить."
+mutes_mute_admin_error: Нельзя заглушить администратора.
+mutes_restrict_self_error: Нельзя ограничивать самого себя.
+mutes_unmute_message: "Пользователь %s снова может писать."
 
 # Warns module missing strings
 warns_mode_updated_ban: "Обновлён режим предупреждений на: ban"
@@ -967,7 +965,7 @@ warns_mode_updated_mute: "Обновлён режим предупреждени
 warns_mode_updated_tban: "Обновлён режим предупреждений на: tban на %s"
 warns_mode_updated_tmute: "Обновлён режим предупреждений на: tmute на %s"
 warns_mode_unknown: "Неизвестный тип '%s'. Пожалуйста, используйте один из: ban/kick/mute/tban/tmute"
-warns_admin_warning_error: Я не собираюсь предупреждать администратора!
+warns_admin_warning_error: Нельзя выдать предупреждение администратору.
 warns_limit_kicked: "Это %d/%d предупреждений; Поэтому %s был выгнан!"
 warns_limit_muted: "Это %d/%d предупреждений; Поэтому %s был заглушен!"
 warns_limit_banned: "Это %d/%d предупреждений; Поэтому %s был забанен!"
@@ -1094,7 +1092,7 @@ disabling_delete_current_disabled: Удаление отключённых ко�
 disabling_enabled_successfully: "Повторно включено использование следующего в этом чате:%s"
 disabling_unknown_reenable: "Неизвестная команда для повторного включения:\n-%s\nПроверьте /disableable!"
 disabling_no_command_reenable: Вы не указали команду для повторного включения.
-disabling_invalid_option: "Я понимаю только вариант из: `yes`/`no`/`on`/`off`"
+disabling_invalid_option: "Используйте yes/no или on/off."
 
 # Misc module strings
 misc_reply_to_someone: Ответьте кому-то.
@@ -1161,7 +1159,7 @@ greetings_welcome_status: |
   Текущее приветственное сообщение:
 greetings_welcome_enabled: "Я буду приветствовать пользователей с этого момента."
 greetings_welcome_disabled: "Я не буду приветствовать пользователей с этого момента."
-greetings_welcome_invalid_option: "Я понимаю только 'on/yes' или 'off/no'!"
+greetings_welcome_invalid_option: "Используйте on/off (или yes/no)."
 greetings_welcome_set_success: "Пользовательское приветственное сообщение успешно установлено!"
 greetings_welcome_reset_success: "Приветственное сообщение успешно сброшено на стандартное!"
 greetings_goodbye_status: |
@@ -1170,25 +1168,25 @@ greetings_goodbye_status: |
   Я в данный момент удаляю служебные сообщения: <code>%s</code>
   Текущее прощальное сообщение:
 greetings_goodbye_set_success: "Пользовательское прощальное сообщение успешно установлено!"
-greetings_clean_welcome_invalid_option: "Я понимаю только 'on/yes' или 'off/no'!"
-greetings_clean_goodbye_invalid_option: "Я понимаю только 'on/yes' или 'off/no'!"
+greetings_clean_welcome_invalid_option: "Используйте on/off (или yes/no)."
+greetings_clean_goodbye_invalid_option: "Используйте on/off (или yes/no)."
 greetings_clean_service_disable: "Я не буду удалять сообщения о присоединении."
 greetings_clean_service_enable: "Я попробую удалять сообщения о присоединении!"
-greetings_clean_service_invalid_option: "Я понимаю только 'on/yes' или 'off/no'!"
-greetings_captcha_verified_success: "✅ %s успешно верифицирован и теперь может общаться!"
+greetings_clean_service_invalid_option: "Используйте on/off (или yes/no)."
+greetings_captcha_verified_success: "✅ Пользователь %s успешно прошёл проверку и теперь может писать."
 greetings_join_request_new: "Новый пользователь запросил присоединиться к чату!"
 greetings_join_request_approve_btn: "✅ Одобрить"
 greetings_join_request_decline_btn: "❌ Отклонить"
 greetings_join_request_ban_btn: "✅ Забанить"
-greetings_join_request_accepted: "Принят %s в чат ✅"
-greetings_join_request_declined: "Отклонён %s в присоединении к чату ❌"
+greetings_join_request_accepted: "Пользователь %s принят в чат ✅"
+greetings_join_request_declined: "Пользователю %s отказано в присоединении ❌"
 greetings_join_request_banned: "✅ Успешно забанен! %s"
 greetings_join_request_already_handled: "Запрос на вступление от %s уже обработан или отозван."
 greetings_auto_approve_enabled: "Я теперь автоматически одобряю новые запросы на присоединение к чату."
 greetings_auto_approve_disabled: "Я теперь не автоматически одобряю новые запросы на присоединение к чату."
 greetings_auto_approve_disable: "Я не буду автоматически одобрять новые запросы на присоединение!"
 greetings_auto_approve_enable: "Я попробую автоматически одобрять новые запросы на присоединение!"
-greetings_auto_approve_invalid_option: "Я понимаю только 'on/yes' или 'off/no'!"
+greetings_auto_approve_invalid_option: "Используйте on/off (или yes/no)."
 
 # Captcha module strings (additional)
 captcha_enabled_success: "✅ Проверка капчи была <b>включена</b>. Новые участники должны будут пройти капчу для присоединения."
@@ -1229,7 +1227,7 @@ notes_not_exists: "Заметка не существует!"
 notes_removed_success: "Удалена заметка <b>%s</b>."
 notes_private_enabled: "Включены приватные заметки.\nТеперь пользователи будут получать заметки как личное сообщение."
 notes_private_disabled: "Отключены приватные заметки.\nТеперь все заметки будут отправляться в групповой чат."
-notes_private_invalid_option: "Я понимаю только вариант из <on/off/yes/no>"
+notes_private_invalid_option: "Используйте on/off (или yes/no)."
 notes_private_status_on: "Приватные заметки в данный момент включены!"
 notes_private_status_off: "Приватные заметки в данный момент отключены!"
 notes_none_in_chat: "В этом чате нет заметок!"
@@ -1349,7 +1347,7 @@ captcha_internal_error: "Произошла внутренняя ошибка п
 # Greetings additional strings
 greetings_goodbye_enable: "Я буду прощаться с пользователями с этого момента."
 greetings_goodbye_disable: "Я не буду прощаться с пользователями с этого момента."
-greetings_goodbye_invalid: "Я понимаю только 'on/yes' или 'off/no'!"
+greetings_goodbye_invalid: "Используйте on/off (или yes/no)."
 greetings_goodbye_reset: "Прощальное сообщение успешно сброшено на стандартное!"
 greetings_clean_welcome_should: "Я должен удалять приветственные сообщения не старше двух дней."
 greetings_clean_welcome_not: "Я в данный момент не удаляю старые приветственные сообщения!"
@@ -1387,8 +1385,8 @@ reports_cannot_report_channel: "Вы не можете сообщить о со�
 reports_cannot_report_self: "Вы не можете сообщить о своём собственном сообщении!"
 reports_special_account: "Это специальный аккаунт Telegram!"
 reports_admin_report: "Вы администратор, кому я должен сообщить ваши проблемы?"
-reports_why_report_myself: "Зачем мне сообщать о себе?"
-reports_why_report_admin: "Зачем мне сообщать об администраторе?"
+reports_why_report_myself: "Нельзя отправить жалобу на самого себя."
+reports_why_report_admin: "Нельзя отправить жалобу на администратора."
 reports_turned_on_personal: "Включены отчёты! Вы будете получать уведомления, когда кто-то сообщит о чём-то в группах, где вы администратор."
 reports_turned_on_group: "Пользователи теперь могут сообщать о сообщениях."
 reports_turned_off_personal: "Отключены отчёты! Вы больше не будете получать уведомления, когда кто-то сообщит о чём-то в группах, где вы администратор."
@@ -1572,7 +1570,7 @@ aispam_enabled_success: "✅ ИИ-фильтр спама теперь <b>вкл
 aispam_disabled_success: "❌ ИИ-фильтр спама теперь <b>выключен</b>."
 aispam_no_key: "❌ Я не могу включить ИИ-фильтр спама: оператор бота не настроил ключ API. Ничего не изменилось."
 aispam_globally_disabled: "❌ Я не могу включить ИИ-фильтр спама: оператор бота выключил его глобально. Ничего не изменилось."
-aispam_invalid_option: "Я понимаю только один из вариантов: <code>on</code>/<code>off</code>/<code>yes</code>/<code>no</code>/<code>true</code>/<code>false</code>/<code>enable</code>/<code>disable</code>"
+aispam_invalid_option: "Используйте одно из значений: <code>on</code>, <code>off</code>, <code>yes</code>, <code>no</code>, <code>true</code>, <code>false</code>, <code>enable</code>, <code>disable</code>."
 aispam_breaker_notice: "⚠️ ИИ-проверки спама приостановлены в этом чате на несколько минут из-за повторяющихся сбоев поставщика ИИ. Они возобновятся сами, а фильтр останется включённым."
 
 # Spam database join check strings
@@ -1607,9 +1605,9 @@ spamdb_data_notice: "<b>Что отправляется:</b> Telegram ID каж�
 spamdb_shared_data_notice: "<b>Shared bans</b> вычисляется по событиям модерации этого бота; никакие данные об этом чате или его участниках никуда для этого не отправляются."
 spamdb_enabled_success: "✅ Проверка по базам спамеров при входе теперь <b>включена</b>. Новых участников ищут в выбранных базах при входе."
 spamdb_disabled_success: "❌ Проверка по базам спамеров при входе теперь <b>выключена</b>."
-spamdb_globally_disabled: "❌ Не могу включить проверку по базам спамеров: оператор бота её отключил. Ничего не изменилось."
-spamdb_db_shared_disabled: "❌ Не могу включить Shared bans: оператор бота не включил сеть общей репутации. Ничего не изменилось."
-spamdb_invalid_option: "Я понимаю только варианты: <code>on</code>/<code>off</code>/<code>yes</code>/<code>no</code>/<code>action</code>/<code>db</code>"
+spamdb_globally_disabled: "❌ Не удалось включить проверку по базам спамеров: оператор бота её отключил. Настройки не изменены."
+spamdb_db_shared_disabled: "❌ Не удалось включить Shared bans: оператор бота не включил сеть общей репутации. Настройки не изменены."
+spamdb_invalid_option: "Используйте один из вариантов: <code>on</code>, <code>off</code>, <code>yes</code>, <code>no</code>, <code>action</code>, <code>db</code>."
 spamdb_invalid_action: "Выберите действие: <code>ban</code>/<code>mute</code>/<code>log</code>. Пример: <code>/spamdb action mute</code>"
 spamdb_action_success: "✅ Участникам из базы теперь: <code>{action}</code>."
 spamdb_db_usage: "Укажите базу и <code>on</code>/<code>off</code>: <code>cas</code> (CAS, включена по умолчанию), <code>lols</code> (lols.bot) или <code>shared</code> (Shared bans, выключена по умолчанию). Пример: <code>/spamdb db lols on</code>"
