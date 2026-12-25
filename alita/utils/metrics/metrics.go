@@ -130,6 +130,32 @@ var (
 		Name: "alita_cache_local_misses_total",
 		Help: "Read-through cache lookups that missed the in-process layer.",
 	})
+
+	// AutomessageSent, AutomessageMissed and AutomessageErrors report the
+	// recurring-message scheduler results without chat or schedule labels.
+	AutomessageSent = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "alita_automessage_sent_total",
+		Help: "Recurring messages successfully posted by the scheduler.",
+	})
+	AutomessageMissed = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "alita_automessage_missed_total",
+		Help: "Recurring-message occurrences skipped after downtime or delay.",
+	})
+	AutomessageErrors = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "alita_automessage_errors_total",
+		Help: "Recurring-message scheduling or send errors.",
+	})
+
+	// GreetingSent and GreetingErrors count delivered and failed welcome/goodbye
+	// auto messages.
+	GreetingSent = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "alita_greeting_sent_total",
+		Help: "Welcome and goodbye auto messages successfully sent.",
+	})
+	GreetingErrors = promauto.NewCounter(prometheus.CounterOpts{
+		Name: "alita_greeting_errors_total",
+		Help: "Welcome and goodbye auto message send errors.",
+	})
 )
 
 // Outcome is how an update's handling ended, ordered from best to worst.

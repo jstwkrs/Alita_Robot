@@ -24,7 +24,13 @@ credential file and never performs moderation actions.
   the existing periodic job scheduler (`connectorTelemetry`, 30 s).
 - Metric-profile observations: `updates.processed`, `errors.total`,
   `moderation.total`, `moderation.auto`, `moderation.admin`, `reports.total`,
-  `reports.open` (from existing Prometheus counters and PostgreSQL models).
+  `reports.open`, `automessages.schedules`, `automessages.sent`,
+  `automessages.missed`, `automessages.errors`, `greetings.sent`,
+  `greetings.errors` (from existing Prometheus counters, the recurring
+  scheduler and PostgreSQL models). The scheduler counts sent occurrences,
+  skipped occurrences after downtime/delay, and send/claim errors without chat
+  identifiers; greeting counters track delivered welcome/goodbye messages and
+  send failures.
 - Projection-only `alita.moderation.journal` events (`delivery: none`):
   moderation events (auto/admin ban/kick/mute/unban), report discoveries and
   dismissed/deleted report decisions, and warn entries. Event IDs are

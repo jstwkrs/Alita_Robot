@@ -16,6 +16,7 @@ import (
 	"github.com/divkix/Alita_Robot/alita/utils/helpers"
 	"github.com/divkix/Alita_Robot/alita/utils/jobs"
 	"github.com/divkix/Alita_Robot/alita/utils/media"
+	"github.com/divkix/Alita_Robot/alita/utils/metrics"
 	"github.com/divkix/Alita_Robot/alita/utils/ratelimit"
 )
 
@@ -77,6 +78,7 @@ func Register(bot *gotgbot.Bot) {
 func (s *Scheduler) runDue(ctx context.Context, now time.Time) {
 	due, err := recurringmessages.ListDue(now, dueBatch)
 	if err != nil {
+		metrics.AutomessageErrors.Inc()
 		log.Errorf("[Recurring] could not list due messages: %v", err)
 		return
 	}
@@ -114,6 +116,7 @@ func (s *Scheduler) fire(ctx context.Context, msg *models.RecurringMessage, now 
 	// runs it missed were before the end.
 	if msg.EndsAt != nil && now.After(*msg.EndsAt) {
 		if _, err := recurringmessages.Claim(msg, next, true); err != nil {
+			metrics.AutomessageErrors.Inc()
 			log.WithFields(fields).WithError(err).Error("[Recurring] could not stop an ended message")
 		}
 		return
@@ -122,18 +125,26 @@ func (s *Scheduler) fire(ctx context.Context, msg *models.RecurringMessage, now 
 	last := msg.EndsAt != nil && next.After(*msg.EndsAt)
 	won, err := recurringmessages.Claim(msg, next, last)
 	if err != nil {
+		metrics.AutomessageErrors.Inc()
 		log.WithFields(fields).WithError(err).Error("[Recurring] could not claim a due message")
 		return
 	}
 	if !won {
 		return
 	}
+	if interval := msg.Interval(); interval > 0 && now.After(msg.NextRunAt) {
+		if missed := int64(now.Sub(msg.NextRunAt) / interval); missed > 0 {
+			metrics.AutomessageMissed.Add(float64(missed))
+		}
+	}
 
 	sent, err := s.post(ctx, msg)
 	if err != nil {
+		metrics.AutomessageErrors.Inc()
 		s.handleSendError(ctx, msg, next, err)
 		return
 	}
+	metrics.AutomessageSent.Inc()
 
 	if !msg.DeletePrevious || sent == nil {
 		return
@@ -150,6 +161,7 @@ func (s *Scheduler) fire(ctx context.Context, msg *models.RecurringMessage, now 
 		}
 	}
 	if err := recurringmessages.SetLastMessageID(msg.ChatID, msg.ID, sent.MessageId); err != nil {
+		metrics.AutomessageErrors.Inc()
 		log.WithFields(fields).WithError(err).Error("[Recurring] could not save the posted message")
 	}
 }

@@ -29,6 +29,7 @@ import (
 	"github.com/divkix/Alita_Robot/alita/utils/formatting"
 	"github.com/divkix/Alita_Robot/alita/utils/helpers"
 	"github.com/divkix/Alita_Robot/alita/utils/media"
+	"github.com/divkix/Alita_Robot/alita/utils/metrics"
 	"github.com/divkix/Alita_Robot/alita/utils/punishment"
 	"github.com/divkix/Alita_Robot/alita/utils/stats"
 	"github.com/divkix/Alita_Robot/alita/utils/tracing"
@@ -413,9 +414,11 @@ func SendWelcomeMessage(bot *gotgbot.Bot, ctx *ext.Context, userID int64, firstN
 		welcome := media.GreetingMessage(greetPrefs.WelcomeSettings.WelcomeText, greetPrefs.WelcomeSettings.FileID, greetPrefs.WelcomeSettings.WelcomeType, greetings.GetWelcomeButtons(chat.Id))
 		sent, err := media.SendSaved(tracing.UpdateContext(ctx), bot, welcome, media.Target{Chat: chat, ChatID: chat.Id, ThreadID: threadID, Member: user}, media.Rendered)
 		if err != nil {
+			metrics.GreetingErrors.Inc()
 			logJoinOperationError("[Greetings][SendWelcomeMessage] Failed to send welcome message", err)
 			return err
 		}
+		metrics.GreetingSent.Inc()
 		if greetPrefs.WelcomeSettings.CleanWelcome {
 			_ = helpers.DeleteMessageWithErrorHandling(bot, chat.Id, greetPrefs.WelcomeSettings.LastMsgId)
 			if err := greetings.SetCleanWelcomeMsgId(chat.Id, sent.MessageId); err != nil {
@@ -480,9 +483,11 @@ func (moduleStruct) leftMember(bot *gotgbot.Bot, ctx *ext.Context) error {
 		goodbye := media.GreetingMessage(greetPrefs.GoodbyeSettings.GoodbyeText, greetPrefs.GoodbyeSettings.FileID, greetPrefs.GoodbyeSettings.GoodbyeType, greetings.GetGoodbyeButtons(chat.Id))
 		sent, err := media.SendSaved(tracing.UpdateContext(ctx), bot, goodbye, media.Target{Chat: chat, ChatID: chat.Id, ThreadID: threadID, Member: &leftMember}, media.Rendered)
 		if err != nil {
+			metrics.GreetingErrors.Inc()
 			logJoinOperationError("[Greetings][leftMember] Failed to send goodbye message", err)
 			return err
 		}
+		metrics.GreetingSent.Inc()
 
 		if greetPrefs.GoodbyeSettings.CleanGoodbye {
 			_ = helpers.DeleteMessageWithErrorHandling(bot, chat.Id, greetPrefs.GoodbyeSettings.LastMsgId)

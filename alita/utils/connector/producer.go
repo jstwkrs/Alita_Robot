@@ -223,13 +223,23 @@ func (p *Producer) metricEnvelopes(ctx context.Context, now time.Time) ([]map[st
 			metrics["updates.processed"] = familySum(family)
 		case "alita_handler_errors_total", "alita_telegram_api_errors_total":
 			metrics["errors.total"] += familySum(family)
+		case "alita_automessage_sent_total":
+			metrics["automessages.sent"] = familySum(family)
+		case "alita_automessage_missed_total":
+			metrics["automessages.missed"] = familySum(family)
+		case "alita_automessage_errors_total":
+			metrics["automessages.errors"] = familySum(family)
+		case "alita_greeting_sent_total":
+			metrics["greetings.sent"] = familySum(family)
+		case "alita_greeting_errors_total":
+			metrics["greetings.errors"] = familySum(family)
 		}
 	}
-	if _, ok := metrics["updates.processed"]; !ok {
-		metrics["updates.processed"] = 0
-	}
-	if _, ok := metrics["errors.total"]; !ok {
-		metrics["errors.total"] = 0
+	for _, name := range []string{"updates.processed", "errors.total", "automessages.sent",
+		"automessages.missed", "automessages.errors", "greetings.sent", "greetings.errors"} {
+		if _, ok := metrics[name]; !ok {
+			metrics[name] = 0
+		}
 	}
 	if db.DB != nil {
 		var total, auto, admin int64
@@ -254,9 +264,18 @@ func (p *Producer) metricEnvelopes(ctx context.Context, now time.Time) ([]map[st
 		}
 		metrics["reports.total"] = float64(reportsTotal)
 		metrics["reports.open"] = float64(reportsOpen)
+		if p.hasTable(&models.RecurringMessage{}) {
+			var schedules int64
+			if err := db.DB.WithContext(ctx).Model(&models.RecurringMessage{}).Where("enabled = ?", true).Count(&schedules).Error; err != nil {
+				return nil, err
+			}
+			metrics["automessages.schedules"] = float64(schedules)
+		}
 	}
 	keys := []string{"updates.processed", "errors.total", "moderation.total", "moderation.auto",
-		"moderation.admin", "reports.total", "reports.open"}
+		"moderation.admin", "reports.total", "reports.open", "automessages.schedules",
+		"automessages.sent", "automessages.missed", "automessages.errors",
+		"greetings.sent", "greetings.errors"}
 	out := make([]map[string]any, 0, len(keys))
 	for index, name := range keys {
 		value, ok := metrics[name]
