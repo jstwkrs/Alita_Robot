@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -270,11 +271,16 @@ func (p *Producer) metricEnvelopes(ctx context.Context, now time.Time) ([]map[st
 				return nil, err
 			}
 			metrics["automessages.schedules"] = float64(schedules)
+			var nextRun sql.NullTime
+			if err := db.DB.WithContext(ctx).Model(&models.RecurringMessage{}).Where("enabled = ?", true).
+				Select("MIN(next_run_at)").Scan(&nextRun).Error; err == nil && nextRun.Valid {
+				metrics["automessages.next_run"] = float64(nextRun.Time.Unix())
+			}
 		}
 	}
 	keys := []string{"updates.processed", "errors.total", "moderation.total", "moderation.auto",
 		"moderation.admin", "reports.total", "reports.open", "automessages.schedules",
-		"automessages.sent", "automessages.missed", "automessages.errors",
+		"automessages.next_run", "automessages.sent", "automessages.missed", "automessages.errors",
 		"greetings.sent", "greetings.errors"}
 	out := make([]map[string]any, 0, len(keys))
 	for index, name := range keys {
