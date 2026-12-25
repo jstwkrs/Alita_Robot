@@ -21,7 +21,7 @@ credential file and never performs moderation actions.
   and `bot` metadata in the Synapse registry manifest.
 - `heartbeat` + `capabilities` envelopes with `mode` (`polling`/`webhook`) and
   loaded module tokens from `modules.EnabledModules()`; the job runs inside
-  the existing periodic job scheduler (`connectorTelemetry`, 30 s).
+  the existing periodic job scheduler (`connectorTelemetry`, 60 s).
 - Metric-profile observations: `updates.processed`, `errors.total`,
   `moderation.total`, `moderation.auto`, `moderation.admin`, `reports.total`,
   `reports.open`, `automessages.schedules`, `automessages.sent`,

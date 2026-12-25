@@ -38,7 +38,7 @@ const (
 	componentID     = "bot"
 	instanceID      = "outpost"
 	jobName         = "connectorTelemetry"
-	pollInterval    = 30 * time.Second
+	pollInterval    = 60 * time.Second
 	maxInitialRows  = 10
 	maxModeration   = 50
 	maxReports      = 50
