@@ -43,7 +43,6 @@ import (
 	"github.com/divkix/Alita_Robot/alita/utils/connector"
 	"github.com/divkix/Alita_Robot/alita/utils/constants"
 	"github.com/divkix/Alita_Robot/alita/utils/error_handling"
-	"github.com/divkix/Alita_Robot/alita/utils/formatting"
 	"github.com/divkix/Alita_Robot/alita/utils/helpers"
 	"github.com/divkix/Alita_Robot/alita/utils/httpserver"
 	"github.com/divkix/Alita_Robot/alita/utils/jobs"
@@ -517,8 +516,9 @@ func dispatcherErrorHandler(_ *gotgbot.Bot, ctx *ext.Context, err error) ext.Dis
 	return ext.DispatcherActionNoop
 }
 
-// postInit loads the modules, starts the captcha lifecycle, publishes the
-// command menu and startup message, then records mode as the working mode.
+// postInit loads the modules, starts the captcha lifecycle and publishes the
+// command menu, then records mode as the working mode. Technical startup
+// details stay in process logs and are not posted to operational topics.
 // It runs inside the update-source fork: webhook mode calls it before the
 // server starts serving, polling mode after the webhook is removed.
 func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, cfg *config.Config, deps Deps) {
@@ -553,34 +553,10 @@ func postInit(b *gotgbot.Bot, d *ext.Dispatcher, username string, mode string, c
 
 	setPanelMenuButton(b, cfg)
 
-	_, err = b.SendMessage(cfg.MessageDump,
-		fmt.Sprintf("<b>Бот запущен!</b>\n<b>Режим:</b> %s\n<b>Загруженные модули:</b>\n%s", startupModeLabel(mode), deps.ListModules()),
-		&gotgbot.SendMessageOpts{
-			ParseMode:       formatting.HTML,
-			MessageThreadId: cfg.MessageDumpThreadId,
-		},
-	)
-	if err != nil {
-		log.Errorf("[Bot] Failed to send startup message to log group: %v", err)
-		log.Warn("[Bot] Continuing without log channel notifications")
-	}
-
 	if username == "" {
 		log.Infof("[Bot] Bot has been started in %s mode...", mode)
 	} else {
 		log.Infof("[Bot] %s has been started in %s mode...", username, mode)
-	}
-}
-
-// startupModeLabel renders the update mode for the Russian startup notice.
-func startupModeLabel(mode string) string {
-	switch mode {
-	case "polling":
-		return "опрос Telegram"
-	case "webhook":
-		return "вебхук"
-	default:
-		return mode
 	}
 }
 

@@ -180,20 +180,14 @@ func TestPostInitSetsCommandsAndStartupMessage(t *testing.T) {
 	if cfg.WorkingMode != "polling" {
 		t.Fatalf("WorkingMode = %q, want polling", cfg.WorkingMode)
 	}
-	if len(client.calls) != 2 {
-		t.Fatalf("got %d bot calls, want setMyCommands and sendMessage", len(client.calls))
+	if len(client.calls) != 1 {
+		t.Fatalf("got %d bot calls, want only setMyCommands", len(client.calls))
 	}
 	if client.calls[0].method != "setMyCommands" {
 		t.Fatalf("first call = %s, want setMyCommands", client.calls[0].method)
 	}
-	if client.calls[1].method != "sendMessage" {
-		t.Fatalf("second call = %s, want sendMessage", client.calls[1].method)
-	}
-	if got := client.calls[1].params["chat_id"]; got != int64(-100123) {
-		t.Fatalf("startup message chat_id = %#v, want MessageDump", got)
-	}
-	if text, _ := client.calls[1].params["text"].(string); !strings.Contains(text, "<b>Режим:</b> опрос Telegram") {
-		t.Fatalf("startup message text = %q, want natural Russian polling label", text)
+	if calls := client.callsFor("sendMessage"); len(calls) != 0 {
+		t.Fatalf("startup notice must not be posted to an operational topic: %#v", calls)
 	}
 	// The panel is disabled by default: postInit must leave the menu button as
 	// it was, so there is no third call at all.
