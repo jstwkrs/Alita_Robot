@@ -43,3 +43,13 @@ credential file and never performs moderation actions.
 validation, case identity and envelope shape; production rollout verified the
 container health, real Prometheus/DB metric values in the Synapse Read API and
 moderation journal availability.
+
+
+## Operational startup logging (2026-12-26, `b124d95`)
+
+Technical startup details (update mode and loaded module list) remain in
+process logs only. `postInit` no longer posts the diagnostic startup notice to
+`MESSAGE_DUMP`, so operational Telegram topics such as MSHW Bots stay free of
+startup/module-log noise. The obsolete notice messages 186/187 were removed
+from the MSHW Bots topic; historical operational content and the pinned panel
+were preserved.
